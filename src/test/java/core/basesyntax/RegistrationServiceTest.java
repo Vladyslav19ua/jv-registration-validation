@@ -17,7 +17,7 @@ public class RegistrationServiceTest {
     private final String minLengthLogin = "123456";
     private final String shortLogin5 = "12345";
     private final String validPassword = "userPassword";
-    private final String shortPassword0 = " ";
+    private final String shortPassword0 = "";
     private final String shortPassword3 = "123";
     private final String shortPassword5 = "12345";
     private final String minLengthPassword = "123456";
@@ -130,10 +130,10 @@ public class RegistrationServiceTest {
         user.setAge(averageAge);
         Assertions.assertThrows(ValidationException.class, () -> registrationService.register(user),
                 "Test failed! Login Password is (0), it is wrong");
-        user.setLogin(shortPassword3);
+        user.setPassword(shortPassword3);
         Assertions.assertThrows(ValidationException.class, () -> registrationService.register(user),
                 "Test failed! Login Password is (3), it is wrong");
-        user.setLogin(shortPassword5);
+        user.setPassword(shortPassword5);
         Assertions.assertThrows(ValidationException.class, () -> registrationService.register(user),
                 "Test failed! Login Password is (5), it is wrong");
     }
@@ -154,6 +154,23 @@ public class RegistrationServiceTest {
         user.setPassword(lengthPassword8);
         Assertions.assertEquals(expected, actual,
                 "Test failed! The registered user does not meet expectations");
+    }
+
+    @Test
+    void register_greaterLengthPassword_ok() {
+        Storage.people.clear();
+        StorageDao storageDao = new StorageDaoImpl();
+        User user = new User();
+        user.setId(userId);
+        user.setLogin(validLogin);
+        user.setPassword(lengthPassword8);
+        user.setAge(averageAge);
+        String actual = registrationService.register(user).getPassword();
+        String expected = storageDao.get(user.getLogin()).getPassword();
+        Assertions.assertEquals(user.getPassword(), actual,
+                "Test failed! Greater actual password length value is wrong");
+        Assertions.assertEquals(user.getPassword(), expected,
+                "Test failed! Greater expected password length value is wrong");
     }
 
     @Test
