@@ -7,20 +7,23 @@ import core.basesyntax.model.User;
 
 public class RegistrationServiceImpl implements RegistrationService {
     private final StorageDao storageDao = new StorageDaoImpl();
+    private final int minLoginLength = 6;
+    private final int minPasswordLength = 6;
+    private final int minAge = 18;
 
     @Override
     public User register(User user) {
         if (user == null) {
             throw new ValidationException("Test failed! user value is null");
         }
-        if (user.getLogin() == null || user.getLogin().length() < 6) {
-            throw new ValidationException("The registered user does not meet expectations");
+        if (user.getLogin() == null || user.getLogin().length() < minLoginLength) {
+            throw new ValidationException("The length of login is wrong or login is null");
         }
-        if (user.getPassword() == null || user.getPassword().length() < 6) {
-            throw new ValidationException("The registered user does not meet expectations");
+        if (user.getPassword() == null || user.getPassword().length() < minPasswordLength) {
+            throw new ValidationException("The length of password is wrong or password is null");
         }
-        if (user.getAge() < 18) {
-            throw new ValidationException("The registered user does not meet expectations");
+        if (user.getAge() == null || user.getAge() < minAge) {
+            throw new ValidationException("The age is wrong or age is null");
         }
         if (storageDao.get(user.getLogin()) != null) {
             throw new ValidationException(

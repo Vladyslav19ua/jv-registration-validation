@@ -12,16 +12,30 @@ import org.junit.jupiter.api.Test;
 
 public class RegistrationServiceTest {
     private RegistrationService registrationService = new RegistrationServiceImpl();
+    private final long userId = 0L;
+    private final String validLogin = "userLogin";
+    private final String minLengthLogin = "123456";
+    private final String shortLogin5 = "12345";
+    private final String validPassword = "userPassword";
+    private final String shortPassword0 = " ";
+    private final String shortPassword3 = "123";
+    private final String shortPassword5 = "12345";
+    private final String minLengthPassword = "123456";
+    private final String lengthPassword8 = "12345678";
+    private final int averageAge = 50;
+    private final int minAge = 18;
+    private final int underage = 17;
+    private final int negativeAge = -20;
 
     @Test
     void register_validUser_ok() {
         Storage.people.clear();
         StorageDao storageDao = new StorageDaoImpl();
         User user = new User();
-        user.setId(0L);
-        user.setLogin("userLogin");
-        user.setPassword("userPassword");
-        user.setAge(18);
+        user.setId(userId);
+        user.setLogin(validLogin);
+        user.setPassword(validPassword);
+        user.setAge(averageAge);
         User actual = registrationService.register(user);
         User expected = storageDao.get(user.getLogin());
         Assertions.assertEquals(user, actual,
@@ -34,15 +48,15 @@ public class RegistrationServiceTest {
     void register_loginAlreadyExists_notOk() {
         Storage.people.clear();
         User user1 = new User();
-        user1.setId(0L);
-        user1.setLogin("userLogin");
-        user1.setPassword("userPassword1");
-        user1.setAge(18);
+        user1.setId(userId);
+        user1.setLogin(validLogin);
+        user1.setPassword(validPassword);
+        user1.setAge(averageAge);
         User user2 = new User();
-        user2.setId(0L);
+        user2.setId(userId);
         user2.setLogin(user1.getLogin());
-        user2.setPassword("userPassword2");
-        user2.setAge(18);
+        user2.setPassword(validPassword);
+        user2.setAge(averageAge);
         Storage.people.add(user2);
         Assertions.assertThrows(ValidationException.class,
                 () -> registrationService.register(user1), "Test failed!");
@@ -52,17 +66,17 @@ public class RegistrationServiceTest {
     void register_nullUser_notOk() {
         Storage.people.clear();
         Assertions.assertThrows(ValidationException.class, () -> registrationService.register(null),
-                "Test failed! user value is null");
+                "Test failed! User value is null");
     }
 
     @Test
     void register_nullLogin_notOk() {
         Storage.people.clear();
         User user = new User();
-        user.setId(0L);
+        user.setId(userId);
         user.setLogin(null);
-        user.setPassword("userPassword");
-        user.setAge(18);
+        user.setPassword(validPassword);
+        user.setAge(averageAge);
         Assertions.assertThrows(ValidationException.class, () -> registrationService.register(user),
                 "Test failed! Login value is null");
     }
@@ -71,10 +85,10 @@ public class RegistrationServiceTest {
     void register_shortLogin_notOk() {
         Storage.people.clear();
         User user = new User();
-        user.setId(0L);
-        user.setLogin("12345");
-        user.setPassword("userPassword");
-        user.setAge(18);
+        user.setId(userId);
+        user.setLogin(shortLogin5);
+        user.setPassword(validPassword);
+        user.setAge(averageAge);
         Assertions.assertThrows(ValidationException.class, () -> registrationService.register(user),
                 "Test failed! Login length is wrong");
     }
@@ -84,24 +98,24 @@ public class RegistrationServiceTest {
         Storage.people.clear();
         StorageDao storageDao = new StorageDaoImpl();
         User user = new User();
-        user.setId(0L);
-        user.setLogin("123456");
-        user.setPassword("userPassword");
-        user.setAge(18);
+        user.setId(userId);
+        user.setLogin(minLengthLogin);
+        user.setPassword(validPassword);
+        user.setAge(averageAge);
         User actual = registrationService.register(user);
         User expected = storageDao.get(user.getLogin());
         Assertions.assertEquals(expected, actual,
-                "Test failed! The registered user does not meet expectations");
+                "Test failed! Min login length value is wrong");
     }
 
     @Test
     void register_nullPassword_notOk() {
         Storage.people.clear();
         User user = new User();
-        user.setId(0L);
-        user.setLogin("userLogin");
+        user.setId(userId);
+        user.setLogin(validLogin);
         user.setPassword(null);
-        user.setAge(18);
+        user.setAge(averageAge);
         Assertions.assertThrows(ValidationException.class, () -> registrationService.register(user),
                 "Test failed! Password value is null");
     }
@@ -110,39 +124,72 @@ public class RegistrationServiceTest {
     void register_shortPassword_notOk() {
         Storage.people.clear();
         User user = new User();
-        user.setId(0L);
-        user.setLogin("userLogin");
-        user.setPassword("12345");
-        user.setAge(18);
+        user.setId(userId);
+        user.setLogin(validLogin);
+        user.setPassword(shortPassword0);
+        user.setAge(averageAge);
         Assertions.assertThrows(ValidationException.class, () -> registrationService.register(user),
-                "Test failed! Password length is wrong");
+                "Test failed! Login Password is (0), it is wrong");
+        user.setLogin(shortPassword3);
+        Assertions.assertThrows(ValidationException.class, () -> registrationService.register(user),
+                "Test failed! Login Password is (3), it is wrong");
+        user.setLogin(shortPassword5);
+        Assertions.assertThrows(ValidationException.class, () -> registrationService.register(user),
+                "Test failed! Login Password is (5), it is wrong");
     }
 
     @Test
-    void register_minLengthPassword_ok() {
+    void register_minAndMorLengthPassword_ok() {
         Storage.people.clear();
         StorageDao storageDao = new StorageDaoImpl();
         User user = new User();
-        user.setId(0L);
-        user.setLogin("userLogin");
-        user.setPassword("123456");
-        user.setAge(18);
+        user.setId(userId);
+        user.setLogin(validLogin);
+        user.setPassword(minLengthPassword);
+        user.setAge(averageAge);
         User actual = registrationService.register(user);
         User expected = storageDao.get(user.getLogin());
+        Assertions.assertEquals(expected, actual,
+                "Test failed! Min password length value is wrong");
+        user.setPassword(lengthPassword8);
         Assertions.assertEquals(expected, actual,
                 "Test failed! The registered user does not meet expectations");
     }
 
     @Test
-    void register_underageUser_notOk() {
+    void register_underAgeUser_notOk() {
         Storage.people.clear();
         User user = new User();
-        user.setId(0L);
-        user.setLogin("userLogin");
-        user.setPassword("userPassword");
-        user.setAge(17);
+        user.setId(userId);
+        user.setLogin(validLogin);
+        user.setPassword(validPassword);
+        user.setAge(underage);
         Assertions.assertThrows(ValidationException.class, () -> registrationService.register(user),
                 "Test failed! Age value is wrong");
+    }
+
+    @Test
+    void register_nullAgeUser_notOk() {
+        Storage.people.clear();
+        User user = new User();
+        user.setId(userId);
+        user.setLogin(validLogin);
+        user.setPassword(validPassword);
+        user.setAge(null);
+        Assertions.assertThrows(ValidationException.class, () -> registrationService.register(user),
+                "Test failed! Age value is null");
+    }
+
+    @Test
+    void register_negativeAgeUser_notOk() {
+        Storage.people.clear();
+        User user = new User();
+        user.setId(userId);
+        user.setLogin(validLogin);
+        user.setPassword(validPassword);
+        user.setAge(negativeAge);
+        Assertions.assertThrows(ValidationException.class, () -> registrationService.register(user),
+                "Test failed! Age value is negative");
     }
 
     @Test
@@ -150,13 +197,29 @@ public class RegistrationServiceTest {
         Storage.people.clear();
         StorageDao storageDao = new StorageDaoImpl();
         User user = new User();
-        user.setId(0L);
-        user.setLogin("userLogin");
-        user.setPassword("userPassword");
-        user.setAge(18);
+        user.setId(userId);
+        user.setLogin(validLogin);
+        user.setPassword(validPassword);
+        user.setAge(minAge);
         User actual = registrationService.register(user);
         User expected = storageDao.get(user.getLogin());
         Assertions.assertEquals(expected, actual,
-                "Test failed! The registered user does not meet expectations");
+                "Test failed! Min age value is wrong");
     }
+
+    @Test
+    void register_overAgeUser_ok() {
+        Storage.people.clear();
+        StorageDao storageDao = new StorageDaoImpl();
+        User user = new User();
+        user.setId(userId);
+        user.setLogin(validLogin);
+        user.setPassword(validPassword);
+        user.setAge(averageAge);
+        User actual = registrationService.register(user);
+        User expected = storageDao.get(user.getLogin());
+        Assertions.assertEquals(expected, actual,
+                "Test failed! Over age value is wrong");
+    }
+
 }
